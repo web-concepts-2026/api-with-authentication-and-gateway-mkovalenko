@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TechShop</title>
+  <link rel="stylesheet" href="src/styles/index.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#" class="logo">TechShop</a>
+      <nav class="nav">
+        <a href="#" class="active">Products</a>
+        <a href="#">Categories</a>
+        <a href="#">Brands</a>
+        <a href="#">About</a>
+      </nav>
+      <button type="button" class="cart-btn" id="cart-btn">
+        Cart <span class="badge" id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container" id="main">
+
+    <p id="status" class="status"></p>
+
+    <!-- Example markup for one product. Replace these static cards with ones rendered from the API. -->
+    <section id="products" class="products"></section>
+    <nav id="page-nav"></nav>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>© 2026 TechShop · KSE Web Concepts · DOM practice</p>
+    </div>
+  </footer>
+
+  <section class="login-container" id="login-screen">
+        <div class="login-card">
+            <h1>
+                Log in
+            </h1>
+            <form action="submit" method="POST" id="login-form">
+                <input name="login" id="login-box" type="text" placeholder="Login..." maxlength="100" required>
+                <input name="password" id="password-box" type="password" placeholder="Password..." required>
+                <input id="login-btn" type="submit" value="Log in">
+            </form>
+        </div>
+  </section>
+</body>
+</html>
+
+<script src="src/app.js"></script>
