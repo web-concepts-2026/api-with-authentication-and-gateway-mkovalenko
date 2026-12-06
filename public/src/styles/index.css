@@ -224,6 +224,11 @@ main { flex: 1; padding: 32px 20px 48px; }
 .product.featured { border-color: var(--accent); }
 .product.out-of-stock .product-image { filter: grayscale(1); opacity: 0.7; }
 
+.product-prices {
+  display: flex;
+  flex-direction: column;
+}
+
 /* Pagination */
 .pagination {
   display: flex;

@@ -29,7 +29,7 @@ function assemble_product(json_elemment) {
 
   if (json_elemment["sale_price"] != null) {
     const sale_tag = document.createElement("span");
-    sale_tag.innerText = `-${sale_percentage(json_elemment["sale_price"], json_elemment["cost_price"])}%`;
+    sale_tag.innerText = `${sale_percentage(json_elemment["sale_price"], json_elemment["price"])}%`;
     sale_tag.classList.add("tag");
     sale_tag.classList.add("tag-sale");
     product_image.appendChild(sale_tag);
@@ -66,23 +66,28 @@ function assemble_product(json_elemment) {
   const product_footer = document.createElement("div");
   product_footer.classList.add("product-footer");
 
+  const product_prices = document.createElement("div");
+  product_prices.classList.add("product-prices");
+
   if (json_elemment["sale_price"] != null) {
     const price_old = document.createElement("p");
     price_old.classList.add("old-price");
-    price_old.innerText = `$${json_elemment["sale_price"]}`
-    product_footer.appendChild(price_old)
+    price_old.innerText = `$${json_elemment["price"]}`
+    product_prices.appendChild(price_old)
 
     const price_sale = document.createElement("p");
     price_sale.classList.add("sale");
-    price_sale.innerText = `$${json_elemment["cost_price"]}`
-    product_footer.appendChild(price_sale)
+    price_sale.innerText = `$${json_elemment["sale_price"]}`
+    product_prices.appendChild(price_sale)
   }
   else {
     const price = document.createElement("p");
     price.classList.add("price");
-    price.innerText = `$${json_elemment["cost_price"]}`;
-    product_footer.appendChild(price)
+    price.innerText = `$${json_elemment["price"]}`;
+    product_prices.appendChild(price)
   }
+
+  product_footer.appendChild(product_prices);
 
   const buy = document.createElement("button")
   buy.classList.add("btn");
