@@ -1,6 +1,7 @@
 {
   "name": "authapi",
   "version": "1.0.0",
+  "type": "module",
   "description": "",
   "homepage": "https://github.com/web-concepts-2026/api-with-authentication-and-gateway-mkovalenko#readme",
   "bugs": {
@@ -14,10 +15,14 @@
   "author": "",
   "main": "index.js",
   "scripts": {
-    "start": "node --env-file=.env ./index.js"
+    "start": "node --env-file=.env ./index.js",
+    "test": "node --experimental-vm-modules node_modules/jest/bin"
   },
   "dependencies": {
     "@fastify/static": "^11.0.0",
     "fastify": "^5.12.8"
+  },
+  "devDependencies": {
+    "jest": "^30.5.2"
   }
 }

@@ -1,7 +1,7 @@
 import path from 'node:path';
 import Fastify from 'fastify';
 import fastifyStatic from '@fastify/static';
-import { createHmac } from 'node:crypto';
+import * as JWTUtils from './src/jwt.js';
 
 const fastify = Fastify({
   logger: true
@@ -30,10 +30,19 @@ fastify.post('/auth', async function (request, reply) {
     return;
   }
 
-  const jwt = generateJWT(login, process.env.TIME_VAR);
+  const jwt = JWTUtils.generateJWT(login, process.env.TOKEN_SECRET, Math.round(Date.now() / 1000), process.env.TOKEN_EXPIRATION_SECONDS);
 
   reply.send({token: jwt})
 })
+
+fastify.addHook('onRequest', async (request, reply) => {
+  if (request.url.startsWith("/api/")) {
+    if (!JWTUtils.checkRequestJWT(request, process.env.TOKEN_SECRET, Math.round(Date.now() / 1000))) {
+      reply.code(401).send({status: 'error'});
+      return reply;
+    }
+  }
+});
 
 fastify.listen({ port: process.env.LISTEN_PORT }, function (err, address) {
   if (err) {
@@ -41,76 +50,3 @@ fastify.listen({ port: process.env.LISTEN_PORT }, function (err, address) {
     process.exit(1);
   }
 })
-
-function generateJWT(login, time) {
-  const header = {
-    alg: "HS256",
-    typ: "JWT"
-  };
-
-  const payload = {
-    name: login,
-    iat: time,
-    exp: process.env.TOKEN_EXPIRATION_SECONDS
-  };
-
-  const token_no_sign = `${toBase64URL(header)}.${toBase64URL(payload)}`;
-
-  const signature = createHmac('sha256', process.env.TOKEN_SECRET).update(token_no_sign).digest('base64url');
-
-  return `${token_no_sign}.${signature}`;
-}
-
-function checkRequestJWT(request, time) {
-  const authHeader = request.headers['www-authenticate'];
-  const token = parseToken(authHeader ?? '');
-  return isTokenValid(token) && !isTokenExpired(token, time);
-}
-
-function parseToken(header) {
-  const [type, token] = header.split(' ');
-
-  if (type !== 'Bearer' || !token) {
-    return '';
-  }
-
-  return token;
-}
-
-function isTokenValid(token) {
-  const [header, payload, signature] = token.split('.');
-  const new_signature = createHmac('sha256', process.env.TOKEN_SECRET).update(`${header}.${payload}`).digest('base64url');
-  return signature === new_signature;
-}
-
-function isTokenExpired(token, time) {
-  const payload = token.split('.')[1];
-  const payload_json = fromBase64URL(payload);
-
-  if (payload_json['iat'] == '' || payload_json['exp'] == '') {
-    return true;
-  }
-
-  const eat = Number(payload_json['iat']) + Number(payload_json['exp']);
-
-  return eat <= Number(time);
-}
-
-function toBase64URL(jsonObject) {
-  const asString = JSON.stringify(jsonObject);
-  return Buffer.from(asString).toString('base64url');
-}
-
-function fromBase64URL(base64URL) {
-  const asString = Buffer.from(base64URL, 'base64url').toString('utf8');
-  return JSON.parse(asString);
-}
-
-fastify.addHook('onRequest', async (request, reply) => {
-  if (request.url.startsWith("/api/")) {
-    if (!checkRequestJWT(request, process.env.TIME_VAR)) {
-      reply.code(401).send({status: 'error'});
-      return reply;
-    }
-  }
-});
