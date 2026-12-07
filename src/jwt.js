@@ -14,9 +14,11 @@ export function generateJWT(login, secret, timeNowSeconds, expirationTimeSeconds
 
   const token_no_sign = `${toBase64URL(header)}.${toBase64URL(payload)}`;
 
-  const signature = createHmac('sha256', secret).update(token_no_sign).digest('base64url');
+  return `${token_no_sign}.${getSignature(token_no_sign, secret)}`;
+}
 
-  return `${token_no_sign}.${signature}`;
+export function getSignature(token_no_sign, secret) {
+    return createHmac('sha256', secret).update(token_no_sign).digest('base64url');
 }
 
 export function checkRequestJWT(request, secret, timeNowSeconds) {
@@ -37,8 +39,7 @@ export function parseToken(header) {
 
 export function isTokenValid(token, secret) {
   const [header, payload, signature] = token.split('.');
-  const new_signature = createHmac('sha256', secret).update(`${header}.${payload}`).digest('base64url');
-  return signature === new_signature;
+  return signature === getSignature(`${header}.${payload}`, secret);
 }
 
 export function isTokenExpired(token, timeNowSeconds) {
