@@ -146,7 +146,16 @@ async function load_page(page) {
   products_page.replaceChildren();
 
   try {
-    const load_info = await fetch(`/api/products?page=${page}&limit=10`);
+    const load_info = await fetch(`/api/products?page=${page}&limit=10`, {
+      headers: {
+        'www-authenticate': `Bearer ${localStorage.token}`
+      }
+    });
+    if (load_info.status === 401) {
+      show_login();
+      return;
+    }
+
     const info_json = await load_info.json();
 
     const products_info = info_json["data"];
@@ -182,7 +191,6 @@ function show_main(login) {
 
 function show_login() {
   localStorage.removeItem('token');
-  localStorage.removeItem('login');
 
   const login_page = document.querySelector("#login-screen");
   login_page.style = '';
@@ -201,7 +209,6 @@ async function login(login, password) {
 
   const res_json = await res.json();
   localStorage.setItem('token', res_json['token']);
-  localStorage.setItem('login', login);
   return { ok: true };
   }
 
@@ -221,3 +228,26 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
 document.getElementById('logout-btn').addEventListener('click', (e) => {
   show_login();
 })
+
+show_main(getNameFromToken(localStorage.getItem('token')));
+
+function getNameFromToken(token) {
+  if (token === null) {
+    return '';
+  }
+
+  const payload = token.split('.')[1];
+  const payload_json = fromBase64URL(payload);
+
+  return payload_json['name'];
+}
+
+function fromBase64URL(base64URL) {
+  const base64 = base64URL.replace(/-/g, '+').replace(/_/g, '/');
+
+  const binaryString = atob(base64);
+  const bytes = Uint8Array.from(binaryString, (char) => char.charCodeAt(0));
+  const jsonString = new TextDecoder().decode(bytes);
+
+  return JSON.parse(jsonString);
+}
