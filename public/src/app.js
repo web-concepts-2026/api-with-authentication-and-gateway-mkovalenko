@@ -173,10 +173,19 @@ async function load_page(page) {
   }
 }
 
-function show_main(token) {
+function show_main(login) {
   const login_page = document.querySelector("#login-screen");
   login_page.style = "display: none";
+  document.querySelector("#login").innerHTML=login;
   load_page(1);
+}
+
+function show_login() {
+  localStorage.removeItem('token');
+  localStorage.removeItem('login');
+
+  const login_page = document.querySelector("#login-screen");
+  login_page.style = '';
 }
 
 async function login(login, password) {
@@ -198,13 +207,17 @@ async function login(login, password) {
 
 document.getElementById('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const result = await login(
-    document.getElementById('login-box').value,
-    document.getElementById('password-box').value
-  );
+  const login_value = document.getElementById('login-box').value;
+  const password_value = document.getElementById('password-box').value
+  const result = await login(login_value, password_value);
+
   if (result.ok) {
-    show_main(localStorage.getItem('token'));
+    show_main(login_value);
   } else {
     alert("Wrong login or password.");
   }
 });
+
+document.getElementById('logout-btn').addEventListener('click', (e) => {
+  show_login();
+})
