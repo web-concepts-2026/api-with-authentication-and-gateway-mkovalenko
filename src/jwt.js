@@ -22,9 +22,14 @@ export function getSignature(token_no_sign, secret) {
 }
 
 export function checkRequestJWT(request, secret, timeNowSeconds) {
-  const authHeader = request.headers['www-authenticate'];
-  const token = parseToken(authHeader ?? '');
-  return isTokenValid(token, secret) && !isTokenExpired(token, timeNowSeconds);
+  try {
+    const authHeader = request.headers['www-authenticate'];
+    const token = parseToken(authHeader ?? '');
+    return isTokenValid(token, secret) && !isTokenExpired(token, timeNowSeconds);
+  }
+  catch {
+    return false;
+  }
 }
 
 export function parseToken(header) {
