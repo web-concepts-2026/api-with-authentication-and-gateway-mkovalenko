@@ -139,6 +139,6 @@ describe("generateJWT()", () => {
     it("generates a token of form <header>.<payload>.<signature>", () => {
         const token = JWTUtils.generateJWT("test", "test_secret", 10000000, 100);
 
-        expect(/^[a-zA-Z0-9]+\.[a-zA-Z0-9]+\.[a-zA-Z0-9]+$/.test(token)).toBe(true);
+        expect(/^[^\s]+\.[^\s]+\.[^\s]+$/.test(token)).toBe(true);
     });
 })

@@ -138,7 +138,7 @@ function assemble_pagination(json_pagination) {
   return pagination
 }
 
-async function load_page(page) {
+export async function load_page(page) {
   const page_nav = document.querySelector("#page-nav");
   const products_page = document.querySelector("#products");
 
@@ -212,7 +212,8 @@ async function login(login, password) {
   return { ok: true };
   }
 
-document.getElementById('login-form').addEventListener('submit', async (e) => {
+export function init() {
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const login_value = document.getElementById('login-box').value;
   const password_value = document.getElementById('password-box').value
@@ -222,14 +223,15 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     show_main(login_value);
   } else {
     alert("Wrong login or password.");
-  }
-});
+    }
+  });
 
-document.getElementById('logout-btn').addEventListener('click', (e) => {
-  show_login();
-})
+  document.getElementById('logout-btn').addEventListener('click', (e) => {
+    show_login();
+  })
 
-show_main(getNameFromToken(localStorage.getItem('token')));
+  show_main(getNameFromToken(localStorage.getItem('token')));
+}
 
 function getNameFromToken(token) {
   if (token === null) {
@@ -250,4 +252,8 @@ function fromBase64URL(base64URL) {
   const jsonString = new TextDecoder().decode(bytes);
 
   return JSON.parse(jsonString);
+}
+
+if (document.getElementById('login-form')) {
+  init();
 }
